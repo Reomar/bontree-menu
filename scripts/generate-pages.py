@@ -16,6 +16,8 @@ PDF = ROOT / "menu.pdf"
 INDEX = ROOT / "index.html"
 START = "    <!-- BEGIN GENERATED MENU PAGES -->"
 END = "    <!-- END GENERATED MENU PAGES -->"
+WIDTHS = (800, 1000, 1200, 1400, 1600, 1800, 2000)
+IMAGE_VERSION = "v2"
 
 
 def run(command):
@@ -32,9 +34,9 @@ def render_page(number, directory):
     if not header.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError(f"Could not read rendered page {number}")
     width, height = struct.unpack(">II", header[16:24])
-    for target in (1000, 2000):
+    for target in WIDTHS:
         output = directory / f"page-{number:02d}-{target}.webp"
-        command = ["cwebp", "-quiet", "-q", "82", "-m", "6"]
+        command = ["cwebp", "-quiet", "-q", "75", "-m", "6"]
         if target != width:
             command += ["-resize", str(target), "0"]
         run(command + [str(png), "-o", str(output)])
@@ -56,25 +58,27 @@ def main():
         raise SystemExit("Could not determine the PDF page count")
     count = int(count_match.group(1))
     version = sha256(PDF.read_bytes()).hexdigest()[:12]
+    image_version = f"{version}-{IMAGE_VERSION}"
 
     with tempfile.TemporaryDirectory(prefix="bontree-pages-") as temporary:
         directory = Path(temporary)
         with ThreadPoolExecutor(max_workers=3) as pool:
             dimensions = list(pool.map(lambda number: render_page(number, directory), range(1, count + 1)))
 
-        destination = ROOT / "pages" / version
+        destination = ROOT / "pages" / image_version
         destination.mkdir(parents=True, exist_ok=True)
         for image in directory.glob("*.webp"):
             shutil.move(str(image), destination / image.name)
 
     tags = []
     for number, (width, height) in enumerate(dimensions, 1):
-        stem = f"pages/{version}/page-{number:02d}"
+        stem = f"pages/{image_version}/page-{number:02d}"
+        srcset = ", ".join(f"{stem}-{target}.webp {target}w" for target in WIDTHS)
         loading = "eager" if number <= 2 else "lazy"
         priority = ' fetchpriority="high"' if number == 1 else ""
         tags.append(
             f'    <img class="page" data-page="{number}" src="{stem}-1000.webp" '
-            f'srcset="{stem}-1000.webp 1000w, {stem}-2000.webp 2000w" '
+            f'srcset="{srcset}" '
             f'sizes="(max-width: 1000px) 100vw, 1000px" width="{width}" height="{height}" '
             f'alt="القائمة، الصفحة {number} من {count}" loading="{loading}" decoding="async"{priority}>'
         )
@@ -84,7 +88,7 @@ def main():
     updated = before + START + "\n" + "\n".join(tags) + "\n" + END + after
     updated = re.sub(r"menu\.pdf\?v=[0-9a-f]+", f"menu.pdf?v={version}", updated)
     INDEX.write_text(updated, encoding="utf-8")
-    print(f"Generated {count} menu pages in pages/{version}/")
+    print(f"Generated {count} menu pages in pages/{image_version}/")
 
 
 if __name__ == "__main__":
