@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#214c46">
+  <base href="/special-event/">
+  <title>مينو Bon Tree للفعاليات الخاصة</title>
+  <meta name="description" content="مينو Bon Tree للفعاليات الخاصة">
+  <link rel="canonical" href="https://bontree.coffee/special-event/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:site_name" content="Bon Tree">
+  <meta property="og:title" content="مينو Bon Tree للفعاليات الخاصة">
+  <meta property="og:description" content="مينو Bon Tree للفعاليات الخاصة">
+  <meta property="og:url" content="https://bontree.coffee/special-event/">
+  <meta property="og:image" content="https://bontree.coffee/special-event/og.jpg?v=b0c29332452c">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="غلاف قائمة Bon Tree للفعاليات الخاصة">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="مينو Bon Tree للفعاليات الخاصة">
+  <meta name="twitter:description" content="مينو Bon Tree للفعاليات الخاصة">
+  <meta name="twitter:image" content="https://bontree.coffee/special-event/og.jpg?v=b0c29332452c">
+  <meta name="twitter:image:alt" content="غلاف قائمة Bon Tree للفعاليات الخاصة">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #214c46; }
+    main { width: min(100%, 1000px); margin: 0 auto; }
+    .page { display: block; width: 100%; height: auto; background: #f6e8db; direction: ltr; }
+    .fallback { padding: 1rem; font: 16px sans-serif; color: white; }
+    .fallback a { color: white; }
+    .screen-reader-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .screen-reader-only:focus { position: static; width: auto; height: auto; margin: 0; clip: auto; color: white; }
+  </style>
+  <script>
+    window.addEventListener('error', (event) => {
+      if (event.target instanceof HTMLImageElement && event.target.closest('#menu')) {
+        document.getElementById('fallback').hidden = false;
+      }
+    }, true);
+  </script>
+</head>
+<body>
+  <p class="fallback" id="fallback" hidden>تعذر عرض القائمة. <a href="menu.pdf?v=b0c29332452c">افتح ملف PDF</a>.</p>
+  <main id="menu" aria-label="مينو Bon Tree للفعاليات الخاصة">
+    <!-- BEGIN GENERATED MENU PAGES -->
+    <img class="page" data-page="1" src="pages/b0c29332452c-v2/page-01-1000.webp" srcset="pages/b0c29332452c-v2/page-01-800.webp 800w, pages/b0c29332452c-v2/page-01-1000.webp 1000w, pages/b0c29332452c-v2/page-01-1200.webp 1200w, pages/b0c29332452c-v2/page-01-1400.webp 1400w, pages/b0c29332452c-v2/page-01-1600.webp 1600w, pages/b0c29332452c-v2/page-01-1800.webp 1800w, pages/b0c29332452c-v2/page-01-2000.webp 2000w" sizes="(max-width: 1000px) 100vw, 1000px" width="2000" height="3765" alt="القائمة، الصفحة 1 من 1" loading="eager" decoding="async" fetchpriority="high">
+    <!-- END GENERATED MENU PAGES -->
+  </main>
+  <a class="screen-reader-only" href="menu.pdf?v=b0c29332452c">افتح القائمة بصيغة PDF</a>
+  <script>
+    const menuPages = Array.from(document.querySelectorAll('#menu .page'));
+    if (menuPages.length && 'IntersectionObserver' in window) {
+      const prepareNearbyPages = () => {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const current = Number(entry.target.dataset.page) - 1;
+            menuPages.slice(current + 1, current + 3).forEach((page) => {
+              page.loading = 'eager';
+            });
+            observer.unobserve(entry.target);
+          }
+        }, { rootMargin: '0px 0px 400px 0px' });
+        menuPages.forEach((page) => observer.observe(page));
+      };
+      if (menuPages[0].complete) {
+        prepareNearbyPages();
+      } else {
+        menuPages[0].addEventListener('load', prepareNearbyPages, { once: true });
+        menuPages[0].addEventListener('error', prepareNearbyPages, { once: true });
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate small, responsive images for the current menu PDF."""
 
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
@@ -12,8 +13,6 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parent.parent
-PDF = ROOT / "menu.pdf"
-INDEX = ROOT / "index.html"
 START = "    <!-- BEGIN GENERATED MENU PAGES -->"
 END = "    <!-- END GENERATED MENU PAGES -->"
 WIDTHS = (800, 1000, 1200, 1400, 1600, 1800, 2000)
@@ -24,10 +23,10 @@ def run(command):
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
 
 
-def render_page(number, directory):
+def render_page(number, directory, pdf):
     stem = directory / f"page-{number:02d}"
     run(["pdftoppm", "-f", str(number), "-l", str(number), "-singlefile",
-         "-scale-to-x", "2000", "-scale-to-y", "-1", "-png", str(PDF), str(stem)])
+         "-scale-to-x", "2000", "-scale-to-y", "-1", "-png", str(pdf), str(stem)])
     png = stem.with_suffix(".png")
     with png.open("rb") as image:
         header = image.read(24)
@@ -45,27 +44,34 @@ def render_page(number, directory):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--directory", type=Path, default=Path("."),
+                        help="menu directory relative to the repository root")
+    site = (ROOT / parser.parse_args().directory).resolve()
+    pdf = site / "menu.pdf"
+    index_path = site / "index.html"
+
     for command in ("pdfinfo", "pdftoppm", "cwebp"):
         if not shutil.which(command):
             raise SystemExit(f"Missing required command: {command}")
 
-    index = INDEX.read_text(encoding="utf-8")
+    index = index_path.read_text(encoding="utf-8")
     if index.count(START) != 1 or index.count(END) != 1:
         raise SystemExit("Could not find the menu page markers in index.html")
-    info = subprocess.run(["pdfinfo", str(PDF)], check=True, capture_output=True, text=True).stdout
+    info = subprocess.run(["pdfinfo", str(pdf)], check=True, capture_output=True, text=True).stdout
     count_match = re.search(r"^Pages:\s+(\d+)\s*$", info, re.MULTILINE)
     if not count_match or int(count_match.group(1)) < 1:
         raise SystemExit("Could not determine the PDF page count")
     count = int(count_match.group(1))
-    version = sha256(PDF.read_bytes()).hexdigest()[:12]
+    version = sha256(pdf.read_bytes()).hexdigest()[:12]
     image_version = f"{version}-{IMAGE_VERSION}"
 
     with tempfile.TemporaryDirectory(prefix="bontree-pages-") as temporary:
         directory = Path(temporary)
         with ThreadPoolExecutor(max_workers=3) as pool:
-            dimensions = list(pool.map(lambda number: render_page(number, directory), range(1, count + 1)))
+            dimensions = list(pool.map(lambda number: render_page(number, directory, pdf), range(1, count + 1)))
 
-        destination = ROOT / "pages" / image_version
+        destination = site / "pages" / image_version
         destination.mkdir(parents=True, exist_ok=True)
         for image in directory.glob("*.webp"):
             shutil.move(str(image), destination / image.name)
@@ -87,7 +93,8 @@ def main():
     _, after = remainder.split(END, 1)
     updated = before + START + "\n" + "\n".join(tags) + "\n" + END + after
     updated = re.sub(r"menu\.pdf\?v=[0-9a-f]+", f"menu.pdf?v={version}", updated)
-    INDEX.write_text(updated, encoding="utf-8")
+    updated = re.sub(r"(?<=og\.jpg\?v=)[0-9a-f]+", version, updated)
+    index_path.write_text(updated, encoding="utf-8")
     print(f"Generated {count} menu pages in pages/{image_version}/")
 
 

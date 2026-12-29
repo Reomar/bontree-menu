@@ -3,8 +3,9 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-guard CommandLine.arguments.count == 3 else {
-    fatalError("Expected PDF and output paths")
+guard CommandLine.arguments.count == 3 ||
+      (CommandLine.arguments.count == 4 && CommandLine.arguments[3] == "--top") else {
+    fatalError("Expected PDF and output paths, optionally followed by --top")
 }
 let input = URL(fileURLWithPath: CommandLine.arguments[1])
 let output = URL(fileURLWithPath: CommandLine.arguments[2])
@@ -17,9 +18,15 @@ guard let document = CGPDFDocument(input as CFURL), let page = document.page(at:
 let bounds = page.getBoxRect(.mediaBox)
 let scale = max(1200 / bounds.width, 630 / bounds.height)
 let x = (1200 - bounds.width * scale) / 2 - bounds.minX * scale
-// Center the crop on the tree logo on the current first page.
-let logoCenterY = bounds.minY + bounds.height * 0.594
-let y = 315 - logoCenterY * scale
+let y: CGFloat
+if CommandLine.arguments.count == 4 {
+    // Align the top of the PDF page with the top of the crop.
+    y = 630 - bounds.maxY * scale
+} else {
+    // Center the crop on the tree logo on the current main-menu cover.
+    let logoCenterY = bounds.minY + bounds.height * 0.594
+    y = 315 - logoCenterY * scale
+}
 context.translateBy(x: x, y: y)
 context.scaleBy(x: scale, y: scale)
 context.drawPDFPage(page)

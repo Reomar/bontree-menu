@@ -25,6 +25,17 @@ swift scripts/create-og.swift menu.pdf og.jpg
 
 The crop is centered on the tree logo in the current PDF. Adjust the focal point in the script if a future cover has a different layout.
 
+## Special event menu
+
+The separate menu at `bontree.coffee/special-event/` has its own PDF, images, and sharing cover. To update it, replace `special-event/menu.pdf` and run from the repository root:
+
+```sh
+python3 scripts/generate-pages.py --directory special-event
+swift scripts/create-og.swift special-event/menu.pdf special-event/og.jpg --top
+```
+
+The sharing cover is a crop from the top of the current portrait PDF. Check the crop if a future PDF has different proportions. Preview the menu and commit the changed files under `special-event/`; the main menu does not need to be regenerated.
+
 ## GitHub Pages and domain
 
 Publish the repository from the root of its default branch. `CNAME` specifies `bontree.coffee`. Configure the same domain in the repository's Pages settings and check the DNS and HTTPS settings before making any changes to existing records.
