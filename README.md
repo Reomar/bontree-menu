@@ -14,7 +14,11 @@ Replace `menu.pdf` with the new PDF and regenerate the menu pages:
 python3 scripts/generate-pages.py
 ```
 
-The script requires Python 3, Poppler's `pdfinfo` and `pdftoppm`, and `cwebp`. It creates responsive WebP images from 800px to 2000px for every page, updates the generated page list in `index.html`, and uses a PDF-derived version in the image paths and PDF links to avoid stale caches. Nearby pages begin loading ahead of scrolling, with native lazy loading as a fallback. Preview the site, check the first and last pages and their text, and commit `menu.pdf`, `index.html`, and the new `pages/` directory. Old versioned page directories can be removed after checking the new menu.
+Both menus use Python 3, Poppler's `pdfinfo` and `pdftoppm`, and `cwebp`. For the main menu, install PyMuPDF and Pillow with AVIF support (`python3 -m pip install PyMuPDF 'Pillow>=11.3'`). The generator uses `svgo` when available to shrink the vector cover.
+
+The main menu embeds a small vector cover directly in the HTML when available. Other pages use responsive AVIF images with WebP fallbacks. Price lists go up to 2000px wide and photo dividers up to 1400px. The first two pages load immediately, and later pages load as visitors approach them. Opening the PDF is optional.
+
+The script updates the generated page list in `index.html` and versions the image paths and PDF links using the PDF's hash. Check the cover, prices, and last page on mobile and desktop, then commit `menu.pdf`, `index.html`, and the new directory under `pages/`. Keep the previous images available for visitors with cached HTML.
 
 `og.jpg` is a landscape crop of the first page for social sharing. `cover.jpg` is kept for visitors with a cached copy of the older PDF.js viewer. If the cover changes, regenerate both and inspect the crop:
 
